@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subscription Plans Management - Admin</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/utility.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-components.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-management.css}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+    <!-- Sidebar navigation -->
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <div class="main-content-wrapper">
+        <div th:replace="fragments/header :: header"></div>
+
+        <main class="main-content fade-in">
+            <h2 class="mb-4">Subscription Plans Management</h2>
+
+            <!-- Success/Error Messages -->
+            <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                <span th:text="${success}">Success message</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <span th:text="${error}">Error message</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <!-- Add Plan Button -->
+            <div class="mb-4">
+                <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#addPlanModal">
+                    <i class="bi bi-plus-circle me-2"></i>Add New Plan
+                </button>
+            </div>
+
+            <!-- Plans Table -->
+            <div class="card-custom fade-in">
+                <div class="card-header-custom">
+                    <h5 class="card-title-custom mb-0">All Subscription Plans</h5>
+                </div>
+                <div class="card-body-custom">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Icon</th>
+                                    <th>Title</th>
+                                    <th>Price/Month</th>
+                                    <th>Discount</th>
+                                    <th>Features</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="plan : ${plans}">
+                                    <td th:text="${plan.id}">1</td>
+                                    <td class="fs-4" th:text="${planService.getPlanIcon(plan.name)}">📋</td>
+                                    <td th:text="${plan.name}">Plan Name</td>
+                                    <td>€<span th:text="${#numbers.formatDecimal(plan.price, 1, 2)}">0.00</span></td>
+                                    <td>
+                                        <span th:if="${plan.discount != null && plan.discount > 0}"
+                                              class="badge bg-success"
+                                              th:text="${#numbers.formatDecimal(plan.discount * 100, 1, 0) + '%'}">0%</span>
+                                        <span th:if="${plan.discount == null || plan.discount == 0}"
+                                              class="text-muted">—</span>
+                                    </td>
+                                    <td>
+                                        <div class="feature-icons-row" style="display: flex; gap: 4px; flex-wrap: wrap;">
+                                            <span th:if="${plan.accessOccupancy}" class="badge bg-primary" title="Occupancy"><i class="bi bi-grid-3x3-gap"></i></span>
+                                            <span th:if="${plan.accessAnalytics}" class="badge bg-info" title="Analytics"><i class="bi bi-graph-up"></i></span>
+                                            <span th:if="${plan.accessForecast}" class="badge bg-warning" title="Forecast"><i class="bi bi-lightning"></i></span>
+                                            <span th:if="${plan.accessTrends}" class="badge bg-success" title="Trends"><i class="bi bi-arrow-up-right"></i></span>
+                                            <span th:if="${plan.accessCorrelation}" class="badge bg-secondary" title="Correlation"><i class="bi bi-diagram-3"></i></span>
+                                            <span th:if="${plan.accessDistribution}" class="badge bg-dark" title="Distribution"><i class="bi bi-bar-chart"></i></span>
+                                            <span th:if="${plan.accessAlerts}" class="badge bg-danger" title="Alerts"><i class="bi bi-bell"></i></span>
+                                            <span th:if="${!plan.accessOccupancy && !plan.accessAnalytics && !plan.accessForecast && !plan.accessTrends && !plan.accessCorrelation && !plan.accessDistribution && !plan.accessAlerts}"
+                                                  class="text-muted">None</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span th:if="${plan.active}" class="badge bg-success">Active</span>
+                                        <span th:unless="${plan.active}" class="badge bg-secondary">Inactive</span>
+                                    </td>
+                                    <td th:text="${#temporals.format(plan.createdAt, 'dd/MM/yyyy')}">01/01/2025</td>
+                                    <td>
+                                        <div class="plan-actions">
+                                            <!-- Edit Button -->
+                                            <button class="btn btn-edit edit-plan-btn"
+                                                    th:data-plan-id="${plan.id}"
+                                                    th:data-plan-title="${plan.name}"
+                                                    th:data-plan-price="${plan.price}"
+                                                    th:data-plan-description="${plan.description}"
+                                                    th:data-plan-discount="${plan.discount}"
+                                                    th:data-plan-active="${plan.active}"
+                                                    th:data-plan-access-occupancy="${plan.accessOccupancy}"
+                                                    th:data-plan-access-analytics="${plan.accessAnalytics}"
+                                                    th:data-plan-access-forecast="${plan.accessForecast}"
+                                                    th:data-plan-access-trends="${plan.accessTrends}"
+                                                    th:data-plan-access-correlation="${plan.accessCorrelation}"
+                                                    th:data-plan-access-distribution="${plan.accessDistribution}"
+                                                    th:data-plan-access-alerts="${plan.accessAlerts}"
+                                                    th:attr="data-plan-bullet-points=${#strings.defaultString(#strings.listJoin(plan.bulletPoints.![id + '###' + text], '|||'), '')}"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#editPlanModal"
+                                                    title="Edit plan">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+
+                                            <!-- Toggle Active/Inactive -->
+                                            <form th:action="@{/admin/subscription-plans/toggle-active}" method="post">
+                                                <input type="hidden" name="planId" th:value="${plan.id}">
+                                                <button type="submit" class="btn btn-toggle"
+                                                        th:title="${plan.active ? 'Deactivate plan' : 'Activate plan'}">
+                                                    <i th:class="${plan.active ? 'bi bi-eye-slash' : 'bi bi-eye'}"></i>
+                                                </button>
+                                            </form>
+
+                                            <!-- Duplicate Button -->
+                                            <form th:action="@{/admin/subscription-plans/{id}/duplicate(id=${plan.id})}" method="post">
+                                                <button type="submit" class="btn btn-duplicate"
+                                                        title="Duplicate plan">
+                                                    <i class="bi bi-files"></i>
+                                                </button>
+                                            </form>
+
+                                            <!-- Delete Button -->
+                                            <button class="btn btn-delete delete-plan-btn"
+                                                    th:attr="data-plan-id=${plan.id},
+                                                             data-plan-title=${plan.name}"
+                                                    type="button"
+                                                    title="Delete plan">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Empty State -->
+                                <tr th:if="${#lists.isEmpty(plans)}">
+                                    <td colspan="9" class="text-center py-4">
+                                        <i class="bi bi-inbox fs-1 text-muted"></i>
+                                        <p class="text-muted mb-0">No subscription plans found. Add your first plan!</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- Add Plan Modal -->
+<div class="modal fade" id="addPlanModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Subscription Plan</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form th:action="@{/admin/subscription-plans/create}" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Plan Title *</label>
+                        <input type="text" name="title" class="form-control" required
+                               placeholder="e.g., Professional Plan">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Price per Month (€) *</label>
+                        <input type="number" name="pricePerMonth" class="form-control"
+                               step="0.01" min="0" required placeholder="19.99">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Short Description</label>
+                        <textarea name="shortDescription" class="form-control" rows="3"
+                                  placeholder="Brief description of the plan..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Discount (%)</label>
+                        <input type="number" name="discount" class="form-control"
+                               step="0.01" min="0" max="1" value="0" placeholder="0.10 = 10%">
+                        <small class="text-muted">Enter value between 0.00 (0%) and 1.00 (100%). Example: 0.15 = 15% discount</small>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input type="checkbox" name="active" value="true" class="form-check-input"
+                                   id="addActive" checked>
+                            <label class="form-check-label" for="addActive">
+                                Active (visible in pricing)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Feature Access Checkboxes -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Feature Access</label>
+                        <p class="text-muted small mb-2">Select which features are included in this plan:</p>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessOccupancy" value="true" class="form-check-input" id="addAccessOccupancy">
+                                    <label class="form-check-label" for="addAccessOccupancy">
+                                        <i class="bi bi-grid-3x3-gap me-1"></i> Occupancy Heatmap
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessAnalytics" value="true" class="form-check-input" id="addAccessAnalytics">
+                                    <label class="form-check-label" for="addAccessAnalytics">
+                                        <i class="bi bi-graph-up me-1"></i> Analytics
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessForecast" value="true" class="form-check-input" id="addAccessForecast">
+                                    <label class="form-check-label" for="addAccessForecast">
+                                        <i class="bi bi-lightning me-1"></i> Forecast
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessTrends" value="true" class="form-check-input" id="addAccessTrends">
+                                    <label class="form-check-label" for="addAccessTrends">
+                                        <i class="bi bi-arrow-up-right me-1"></i> Trends
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessCorrelation" value="true" class="form-check-input" id="addAccessCorrelation">
+                                    <label class="form-check-label" for="addAccessCorrelation">
+                                        <i class="bi bi-diagram-3 me-1"></i> Correlation
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessDistribution" value="true" class="form-check-input" id="addAccessDistribution">
+                                    <label class="form-check-label" for="addAccessDistribution">
+                                        <i class="bi bi-bar-chart me-1"></i> Distribution
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessAlerts" value="true" class="form-check-input" id="addAccessAlerts">
+                                    <label class="form-check-label" for="addAccessAlerts">
+                                        <i class="bi bi-bell me-1"></i> Alerts
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary-custom">
+                        <i class="bi bi-plus-circle me-2"></i>Create Plan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Plan Modal -->
+<div class="modal fade" id="editPlanModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Subscription Plan</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form th:action="@{/admin/subscription-plans/update}" method="post">
+                <input type="hidden" id="editPlanId" name="planId">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Plan Title *</label>
+                        <input type="text" id="editTitle" name="title" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Price per Month (€) *</label>
+                        <input type="number" id="editPrice" name="pricePerMonth" class="form-control"
+                               step="0.01" min="0" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Short Description</label>
+                        <textarea id="editDescription" name="shortDescription" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Discount (%)</label>
+                        <input type="number" id="editDiscount" name="discount" class="form-control"
+                               step="0.01" min="0" max="1" placeholder="0.10 = 10%">
+                        <small class="text-muted">Enter value between 0.00 (0%) and 1.00 (100%). Example: 0.15 = 15% discount</small>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input type="checkbox" id="editActive" name="active" value="true" class="form-check-input">
+                            <label class="form-check-label" for="editActive">
+                                Active (visible in pricing)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Feature Access Checkboxes -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Feature Access</label>
+                        <p class="text-muted small mb-2">Select which features are included in this plan:</p>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessOccupancy" value="true" class="form-check-input" id="editAccessOccupancy">
+                                    <label class="form-check-label" for="editAccessOccupancy">
+                                        <i class="bi bi-grid-3x3-gap me-1"></i> Occupancy
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessAnalytics" value="true" class="form-check-input" id="editAccessAnalytics">
+                                    <label class="form-check-label" for="editAccessAnalytics">
+                                        <i class="bi bi-graph-up me-1"></i> Analytics
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessForecast" value="true" class="form-check-input" id="editAccessForecast">
+                                    <label class="form-check-label" for="editAccessForecast">
+                                        <i class="bi bi-lightning me-1"></i> Forecast
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessTrends" value="true" class="form-check-input" id="editAccessTrends">
+                                    <label class="form-check-label" for="editAccessTrends">
+                                        <i class="bi bi-arrow-up-right me-1"></i> Trends
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessCorrelation" value="true" class="form-check-input" id="editAccessCorrelation">
+                                    <label class="form-check-label" for="editAccessCorrelation">
+                                        <i class="bi bi-diagram-3 me-1"></i> Correlation
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessDistribution" value="true" class="form-check-input" id="editAccessDistribution">
+                                    <label class="form-check-label" for="editAccessDistribution">
+                                        <i class="bi bi-bar-chart me-1"></i> Distribution
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" name="accessAlerts" value="true" class="form-check-input" id="editAccessAlerts">
+                                    <label class="form-check-label" for="editAccessAlerts">
+                                        <i class="bi bi-bell me-1"></i> Alerts
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bullet Points Section -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Bullet Points / Features</label>
+                        <div id="planBulletPointsList" class="mb-2">
+                            <!-- Existing bullet points will be loaded here dynamically -->
+                        </div>
+                        <div class="input-group">
+                            <input type="text" id="newPlanBulletPointText" class="form-control" placeholder="Add new feature...">
+                            <button type="button" class="btn btn-success" onclick="AdminManagement.addBulletPoint()">
+                                <i class="bi bi-plus-circle"></i> Add
+                            </button>
+                        </div>
+                        <small class="text-muted">Add features/bullet points that will be displayed on the plan card</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary-custom">
+                        <i class="bi bi-save me-2"></i>Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Form (hidden) -->
+<form id="deletePlanForm" th:action="@{/admin/subscription-plans/delete}" method="post" style="display: none;">
+    <input type="hidden" id="deletePlanId" name="planId">
+</form>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Universal Admin Management JavaScript -->
+<script src="/js/admin-management.js"></script>
+
+<!-- Load sidebar JavaScript -->
+<script src="/js/sidebar.js"></script>
+
+</body>
+</html>
+

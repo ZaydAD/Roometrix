@@ -1,0 +1,417 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Subscription - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/utility.css}">
+    <link rel="stylesheet" th:href="@{/css/store.css}">
+    <link rel="stylesheet" th:href="@{/css/subscription.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-components.css}">
+</head>
+<body>
+
+<!-- Sidebar Overlay for Mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="dashboard-layout">
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <div class="main-content-wrapper">
+        <div th:replace="fragments/header :: header"></div>
+
+        <main class="main-content fade-in">
+            <div th:replace="fragments/user-preview-banner :: userPreviewBanner"></div>
+
+            <h2 class="mb-4">Manage Subscription</h2>
+
+            <!-- Expiring Soon Warning -->
+            <div th:if="${isExpiringSoon && !isExpired}" class="alert alert-warning alert-dismissible fade show mb-4" role="alert">
+                <div class="d-flex align-items-center">
+                    <span style="font-size: 2rem; margin-right: 1rem;">⚠️</span>
+                    <div class="flex-grow-1">
+                        <h5 class="mb-1">Your subscription is expiring soon!</h5>
+                        <p class="mb-0">
+                            Your subscription will expire in <strong th:text="${daysUntilExpiry}">7</strong> day(s)
+                            on <strong th:text="${#temporals.format(subscription.endDate, 'MMMM dd, yyyy')}">date</strong>.
+                            Renew now to keep your access to premium features.
+                        </p>
+                    </div>
+                    <form th:action="@{/pages/subscription/renew}" method="post" class="ms-3">
+                        <button type="submit" class="btn btn-warning btn-lg">
+                            💳 Pay Now - €<span th:text="${#numbers.formatDecimal(currentPlan.price, 1, 2)}">0.00</span>
+                        </button>
+                    </form>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <!-- Expired Warning -->
+            <div th:if="${isExpired}" class="alert alert-danger mb-4" role="alert">
+                <div class="d-flex align-items-center">
+                    <span style="font-size: 2rem; margin-right: 1rem;">🚫</span>
+                    <div class="flex-grow-1">
+                        <h5 class="mb-1">Your subscription has expired!</h5>
+                        <p class="mb-0">
+                            Your subscription expired on <strong th:text="${#temporals.format(subscription.endDate, 'MMMM dd, yyyy')}">date</strong>.
+                            Premium features are now blocked. Renew to restore your access.
+                        </p>
+                    </div>
+                    <form th:action="@{/pages/subscription/renew}" method="post" class="ms-3">
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            💳 Renew Now - €<span th:text="${#numbers.formatDecimal(currentPlan.price, 1, 2)}">0.00</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Pending Downgrade Info -->
+            <div th:if="${pendingDowngrade != null}" class="alert alert-info mb-4" role="alert">
+                <div class="d-flex align-items-center">
+                    <span style="font-size: 2rem; margin-right: 1rem;">📅</span>
+                    <div class="flex-grow-1">
+                        <h5 class="mb-1">Downgrade Scheduled</h5>
+                        <p class="mb-0">
+                            Your <strong th:text="${currentPlan.name}">Current Plan</strong> subscription is valid until
+                            <strong th:text="${#temporals.format(subscription.endDate, 'MMMM dd, yyyy')}">date</strong>.
+                            After that, your account will have the <strong th:text="${pendingPlan.name}">New Plan</strong> subscription.
+                        </p>
+                    </div>
+                    <form th:action="@{/pages/subscription/cancel-downgrade}" method="post" class="ms-3">
+                        <button type="submit" class="btn btn-outline-primary">
+                            ↩️ Keep Current Plan
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Flash Messages -->
+            <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <span th:text="${success}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <!-- Don't show info flash if pending downgrade banner is shown -->
+            <div th:if="${info != null && pendingDowngrade == null}" class="alert alert-info alert-dismissible fade show" role="alert">
+                <span th:text="${info}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div th:if="${warning}" class="alert alert-warning alert-dismissible fade show" role="alert">
+                <span th:text="${warning}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <!-- Device Limit Error - Special handling for downgrade blocked -->
+            <div th:if="${deviceLimitError}" class="alert alert-danger mb-4" role="alert">
+                <div class="d-flex align-items-start">
+                    <span style="font-size: 2rem; margin-right: 1rem;">⚠️</span>
+                    <div class="flex-grow-1">
+                        <h5 class="mb-2">Cannot Downgrade - Too Many Devices</h5>
+                        <p class="mb-2" th:text="${error}">Error message</p>
+                        <div class="mt-3 p-3" style="background: rgba(0,0,0,0.1); border-radius: 8px;">
+                            <p class="mb-2"><strong>Current devices:</strong> <span th:text="${currentDeviceCount}">0</span></p>
+                            <p class="mb-2"><strong>Maximum allowed:</strong> <span th:text="${maxAllowedDevices}">0</span></p>
+                            <p class="mb-0"><strong>Devices to remove:</strong> <span th:text="${devicesToRemove}">0</span></p>
+                        </div>
+                        <div class="mt-3">
+                            <a th:href="@{/pages/device-management}" class="btn btn-outline-light">
+                                📱 Go to Device Management
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Regular error (not device limit) -->
+            <div th:if="${error != null and (deviceLimitError == null or !deviceLimitError)}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div class="row g-4">
+                <!-- Current Plan -->
+                <div class="col-lg-6 fade-in-delay-1">
+                    <div class="card-custom">
+                        <div class="card-header-custom">
+                            <h5 class="card-title-custom mb-0">📋 Current Plan</h5>
+                        </div>
+                        <div class="card-body-custom">
+                            <!-- No subscription -->
+                            <div th:if="${subscription == null}" class="text-center py-4">
+                                <div style="font-size: 3rem; margin-bottom: 1rem;">🚀</div>
+                                <h5>No Active Subscription</h5>
+                                <p class="text-secondary">Choose a plan to get started with Roometrix!</p>
+                            </div>
+
+                            <!-- Has subscription -->
+                            <div th:if="${subscription != null}">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <h4 class="mb-1" th:text="${currentPlan.name}">Plan Name</h4>
+                                        <p class="text-secondary mb-0">
+                                            €<span th:text="${#numbers.formatDecimal(currentPlan.price, 1, 2)}">0.00</span>/month
+                                        </p>
+                                    </div>
+                                    <span th:if="${isExpired}" class="badge bg-danger">EXPIRED</span>
+                                    <span th:if="${!isExpired}"
+                                          th:class="${subscription.status.name() == 'ACTIVE' ? 'badge bg-success' :
+                                                     subscription.status.name() == 'CANCELLED' ? 'badge bg-warning text-dark' : 'badge bg-secondary'}"
+                                          th:text="${subscription.status}">Active</span>
+                                </div>
+
+                                <hr>
+
+                                <div class="row mb-3">
+                                    <div class="col-6">
+                                        <small class="text-muted d-block">Billing Cycle</small>
+                                        <span th:text="${subscription.billingCycle}">Monthly</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <small class="text-muted d-block">Start Date</small>
+                                        <span th:text="${#temporals.format(subscription.startDate, 'MMM dd, yyyy')}">Jan 01, 2025</span>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-6">
+                                        <small class="text-muted d-block">Next Billing / End Date</small>
+                                        <span th:if="${subscription.endDate != null}"
+                                              th:class="${isExpired ? 'text-danger fw-bold' : ''}"
+                                              th:text="${#temporals.format(subscription.endDate, 'MMM dd, yyyy')}">Jan 01, 2025</span>
+                                        <span th:if="${subscription.endDate == null}">-</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <small class="text-muted d-block">Max Devices</small>
+                                        <span th:text="${currentPlan.maxDevices}">10</span> devices
+                                    </div>
+                                </div>
+
+                                <!-- Expiry info -->
+                                <div th:if="${isExpiringSoon && !isExpired}" class="alert alert-warning py-2 mb-3">
+                                    <small>⏰ Expires in <strong th:text="${daysUntilExpiry}">7</strong> day(s)</small>
+                                </div>
+
+                                <hr>
+
+                                <!-- Plan Features -->
+                                <h6 class="mb-3">Plan Features</h6>
+                                <ul class="list-unstyled" th:if="${currentPlan.bulletPoints != null && !currentPlan.bulletPoints.isEmpty()}">
+                                    <li th:each="bullet : ${currentPlan.bulletPoints}" class="mb-2">
+                                        <span th:class="${isExpired ? 'text-muted me-2' : 'text-success me-2'}"
+                                              th:text="${isExpired ? '✗' : '✓'}">✓</span>
+                                        <span th:class="${isExpired ? 'text-muted text-decoration-line-through' : ''}"
+                                              th:text="${bullet.text}">Feature</span>
+                                    </li>
+                                </ul>
+                                <p th:if="${currentPlan.bulletPoints == null || currentPlan.bulletPoints.isEmpty()}"
+                                   class="text-secondary" th:text="${currentPlan.description}">Plan description</p>
+
+                                <hr>
+
+                                <!-- Actions -->
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <!-- Renew button (when expired or expiring soon) -->
+                                    <form th:if="${isExpired || isExpiringSoon}"
+                                          th:action="@{/pages/subscription/renew}" method="post" class="d-inline">
+                                        <button type="submit" th:class="${isExpired ? 'btn btn-danger' : 'btn btn-warning'}">
+                                            💳 <span th:text="${isExpired ? 'Renew Now' : 'Pay Now'}">Pay</span> - €<span th:text="${#numbers.formatDecimal(currentPlan.price, 1, 2)}">0.00</span>
+                                        </button>
+                                    </form>
+
+                                    <!-- Cancel button (only for active and not expired) -->
+                                    <button th:if="${subscription.status.name() == 'ACTIVE' && !isExpired}"
+                                            class="btn btn-outline-danger"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#cancelModal">
+                                        Cancel Subscription
+                                    </button>
+
+                                    <!-- Reactivate button (only for cancelled) -->
+                                    <form th:if="${subscription.status.name() == 'CANCELLED'}"
+                                          th:action="@{/pages/subscription/reactivate}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-success">
+                                            Reactivate Subscription
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- All Subscription Plans -->
+                <div class="col-lg-6 fade-in-delay-2">
+                    <div class="card-custom">
+                        <div class="card-header-custom">
+                            <h5 class="card-title-custom mb-0">📊 Available Plans</h5>
+                        </div>
+                        <div class="card-body-custom">
+                            <p class="text-secondary small mb-4">All plans sorted by price. Choose the plan that fits your needs.</p>
+
+                            <div class="row g-3">
+                                <div th:each="plan, iterStat : ${allPlans}" class="col-12">
+                                    <div class="plan-item d-flex align-items-center p-3 rounded"
+                                         th:style="${currentPlan != null && plan.id == currentPlan.id ?
+                                                    'background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(16, 185, 129, 0.05) 100%); border: 2px solid #10b981;' :
+                                                    'background: var(--bg-gray, #f8fafc); border: 1px solid var(--border-light, #e5e7eb);'}">
+
+                                        <!-- Plan Icon -->
+                                        <div class="plan-icon me-3 text-center" style="width: 50px; font-size: 2rem;">
+                                            <span th:text="${plan.name.contains('Basic') ? '🌱' : plan.name.contains('Pro') ? '⚡' : plan.name.contains('Enterprise') ? '🏢' : '📦'}">📦</span>
+                                        </div>
+
+                                        <!-- Plan Info -->
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex align-items-center mb-1">
+                                                <h6 class="mb-0 me-2" th:text="${plan.name}">Plan Name</h6>
+                                                <span th:if="${currentPlan != null && plan.id == currentPlan.id}"
+                                                      class="badge bg-success">Current</span>
+                                                <span th:if="${pendingPlan != null && plan.id == pendingPlan.id}"
+                                                      class="badge bg-info">Pending</span>
+                                                <span th:if="${currentPlan != null && plan.id != currentPlan.id && plan.price.compareTo(currentPlan.price) > 0}"
+                                                      class="badge bg-primary">⬆️</span>
+                                                <span th:if="${currentPlan != null && plan.id != currentPlan.id && plan.price.compareTo(currentPlan.price) < 0}"
+                                                      class="badge bg-secondary">⬇️</span>
+                                            </div>
+                                            <p class="text-secondary mb-0 small" th:text="${plan.description}">Description</p>
+                                        </div>
+
+                                        <!-- Price -->
+                                        <div class="text-end me-3">
+                                            <div th:if="${plan.price.compareTo(T(java.math.BigDecimal).ZERO) == 0}" class="text-success fw-bold">Free</div>
+                                            <div th:if="${plan.price.compareTo(T(java.math.BigDecimal).ZERO) > 0}">
+                                                <span class="fw-bold" style="color: var(--dark-blue, #1a73e8);">€<span th:text="${#numbers.formatDecimal(plan.price, 1, 2)}">0.00</span></span>
+                                                <small class="text-muted d-block">/month</small>
+                                            </div>
+                                        </div>
+
+                                        <!-- Action Button -->
+                                        <div style="min-width: 110px;">
+                                            <!-- Current plan with NO pending downgrade -->
+                                            <span th:if="${currentPlan != null && plan.id == currentPlan.id && pendingDowngrade == null}"
+                                                  class="btn btn-sm btn-outline-success w-100 disabled">
+                                                ✓ Active
+                                            </span>
+
+                                            <!-- Current plan WITH pending downgrade - show cancel downgrade button -->
+                                            <form th:if="${currentPlan != null && plan.id == currentPlan.id && pendingDowngrade != null}"
+                                                  th:action="@{/pages/subscription/cancel-downgrade}" method="post" class="d-inline w-100">
+                                                <button type="submit" class="btn btn-sm btn-primary w-100">Keep Plan</button>
+                                            </form>
+
+                                            <!-- Upgrade button (only if no pending downgrade or plan is not current) -->
+                                            <form th:if="${subscription != null && currentPlan != null && plan.id != currentPlan.id && plan.price.compareTo(currentPlan.price) > 0 && (pendingPlan == null || plan.id != pendingPlan.id)}"
+                                                  th:action="@{/pages/subscription/upgrade}" method="post" class="d-inline w-100">
+                                                <input type="hidden" name="planId" th:value="${plan.id}">
+                                                <button type="submit" class="btn btn-sm btn-success w-100">Upgrade</button>
+                                            </form>
+
+                                            <!-- Downgrade button -->
+                                            <button th:if="${subscription != null && currentPlan != null && plan.id != currentPlan.id && plan.price.compareTo(currentPlan.price) < 0 && (pendingPlan == null || plan.id != pendingPlan.id)}"
+                                                    type="button" class="btn btn-sm btn-outline-secondary w-100"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#downgradeModal"
+                                                    th:attr="data-plan-id=${plan.id}, data-plan-name=${plan.name}">
+                                                Downgrade
+                                            </button>
+
+                                            <!-- Pending downgrade target -->
+                                            <span th:if="${pendingPlan != null && plan.id == pendingPlan.id}"
+                                                  class="btn btn-sm btn-outline-info w-100 disabled">
+                                                📅 Pending
+                                            </span>
+
+                                            <!-- No subscription - Subscribe -->
+                                            <form th:if="${subscription == null}"
+                                                  th:action="@{/pages/subscription/upgrade}" method="post" class="d-inline w-100">
+                                                <input type="hidden" name="planId" th:value="${plan.id}">
+                                                <button type="submit" class="btn btn-sm btn-primary-custom w-100">Select</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Link to full plans page -->
+                            <div class="text-center mt-4">
+                                <a th:href="@{/pages/subscription-plans}" class="btn btn-outline-primary">
+                                    View All Plan Details →
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Cancel Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cancel Subscription</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to cancel your subscription?</p>
+                <p class="text-secondary small">
+                    Your access will continue until <strong th:if="${subscription != null}"
+                    th:text="${#temporals.format(subscription.endDate, 'MMMM dd, yyyy')}">end date</strong>.
+                    After that, you'll lose access to premium features.
+                </p>
+                <div class="alert alert-warning">
+                    <strong>What you'll lose:</strong>
+                    <ul class="mb-0 mt-2" th:if="${currentPlan != null && currentPlan.bulletPoints != null}">
+                        <li th:each="bullet : ${currentPlan.bulletPoints}" th:text="${bullet.text}">Feature</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep Subscription</button>
+                <form th:action="@{/pages/subscription/cancel}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-danger">Yes, Cancel</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Downgrade Modal -->
+<div class="modal fade" id="downgradeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Downgrade</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to downgrade to <strong id="downgradePlanName">this plan</strong>?</p>
+                <p class="text-secondary small">
+                    The change will take effect at the end of your current billing period.
+                    You'll keep your current features until then.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form th:action="@{/pages/subscription/downgrade}" method="post" id="downgradeForm">
+                    <input type="hidden" name="planId" id="downgradePlanId">
+                    <button type="submit" class="btn btn-warning">Confirm Downgrade</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/sidebar.js"></script>
+<script src="/js/subscription-management.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pricing - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/public.css}">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/store.css}">
+    <link rel="stylesheet" th:href="@{/css/subscription.css}">
+</head>
+<body>
+
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<section class="pricing-section">
+    <div class="container">
+
+        <div class="text-center mb-5 fade-in">
+            <h1 class="page-title" th:text="#{pricing.hero.title}">Simple, Transparent Pricing</h1>
+            <p class="page-subtitle" th:text="#{pricing.hero.subtitle}">Choose the plan that's right for you</p>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Dynamic Plans from Database -->
+            <div class="col-lg-4" th:each="plan, iterStat : ${plans}"
+                 th:classappend="${'fade-in-delay-' + (iterStat.index + 1)}">
+                <div class="plan-card" th:classappend="${iterStat.index == 1 ? 'featured' : ''}">
+                    <div th:if="${iterStat.index == 1}" class="plan-badge">Most Popular</div>
+
+                    <div class="plan-card-header">
+                        <div class="text-center mb-2" style="font-size: 2.5rem;" th:text="${planService.getPlanIcon(plan.name)}">??</div>
+                        <h3 class="plan-card-title" th:text="${plan.name}">Plan Name</h3>
+
+                        <!-- Show discount badge if discount exists -->
+                        <span th:if="${plan.discount != null && plan.discount > 0}"
+                              class="badge bg-danger mb-2"
+                              th:text="'-' + ${#numbers.formatDecimal(plan.discount * 100, 1, 0) + '%'}">-10%</span>
+
+                        <div class="plan-card-price">
+                            <!-- Show original price (strikethrough) if discount exists -->
+                            <div th:if="${plan.discount != null && plan.discount > 0}">
+                                <span class="text-muted text-decoration-line-through" style="font-size: 0.6em;">
+                                    €<span th:text="${#numbers.formatDecimal(plan.price, 1, 2)}">0.00</span>
+                                </span>
+                            </div>
+
+                            <span class="plan-price">
+                                €<span th:text="${plan.discount != null && plan.discount > 0 ?
+                                    #numbers.formatDecimal(plan.price * (1 - plan.discount), 1, 2) :
+                                    #numbers.formatDecimal(plan.price, 1, 2)}">0.00</span>
+                            </span>
+                            <span class="plan-period">/month</span>
+                        </div>
+                        <p class="plan-card-description" th:text="${plan.description}">Plan description</p>
+                    </div>
+                    <div class="plan-card-body">
+                        <!-- Bullet Points -->
+                        <ul class="plan-features" th:if="${!#lists.isEmpty(plan.bulletPoints)}">
+                            <li class="feature-included" th:each="bullet : ${plan.bulletPoints}" th:text="${bullet.text}">Feature</li>
+                        </ul>
+
+                        <!-- Feature Access Checkboxes -->
+                        <div class="feature-access-grid mt-3 mb-3">
+                            <div class="feature-access-item" th:classappend="${plan.accessOccupancy ? 'enabled' : 'disabled'}">
+                                <i class="fas" th:classappend="${plan.accessOccupancy ? 'fa-check-circle text-success' : 'fa-times-circle text-muted'}"></i>
+                                <span>Occupancy</span>
+                            </div>
+                            <div class="feature-access-item" th:classappend="${plan.accessAnalytics ? 'enabled' : 'disabled'}">
+                                <i class="fas" th:classappend="${plan.accessAnalytics ? 'fa-check-circle text-success' : 'fa-times-circle text-muted'}"></i>
+                                <span>Analytics</span>
+                            </div>
+                            <div class="feature-access-item" th:classappend="${plan.accessForecast ? 'enabled' : 'disabled'}">
+                                <i class="fas" th:classappend="${plan.accessForecast ? 'fa-check-circle text-success' : 'fa-times-circle text-muted'}"></i>
+                                <span>Forecast</span>
+                            </div>
+                            <div class="feature-access-item" th:classappend="${plan.accessTrends ? 'enabled' : 'disabled'}">
+                                <i class="fas" th:classappend="${plan.accessTrends ? 'fa-check-circle text-success' : 'fa-times-circle text-muted'}"></i>
+                                <span>Trends</span>
+                            </div>
+                            <div class="feature-access-item" th:classappend="${plan.accessCorrelation ? 'enabled' : 'disabled'}">
+                                <i class="fas" th:classappend="${plan.accessCorrelation ? 'fa-check-circle text-success' : 'fa-times-circle text-muted'}"></i>
+                                <span>Correlation</span>
+                            </div>
+                            <div class="feature-access-item" th:classappend="${plan.accessDistribution ? 'enabled' : 'disabled'}">
+                                <i class="fas" th:classappend="${plan.accessDistribution ? 'fa-check-circle text-success' : 'fa-times-circle text-muted'}"></i>
+                                <span>Distribution</span>
+                            </div>
+                            <div class="feature-access-item" th:classappend="${plan.accessAlerts ? 'enabled' : 'disabled'}">
+                                <i class="fas" th:classappend="${plan.accessAlerts ? 'fa-check-circle text-success' : 'fa-times-circle text-muted'}"></i>
+                                <span>Alerts</span>
+                            </div>
+                        </div>
+
+                        <a th:href="@{/register(plan=${plan.id})}" class="btn btn-primary-custom w-100">Get Started</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Show message if no plans available -->
+            <div class="col-12" th:if="${#lists.isEmpty(plans)}">
+                <div class="alert alert-info text-center">
+                    <strong>No subscription plans available at the moment.</strong>
+                    <p class="mb-0">Please check back later or contact support.</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FAQ Section -->
+        <div class="pricing-faq mt-5 fade-in-delay-4">
+            <h2 class="text-center mb-4" th:text="#{demo.faq.title}">Frequently Asked Questions</h2>
+            <div class="row">
+                <div class="col-lg-8 offset-lg-2">
+                    <div class="faq-item">
+                        <h5 th:text="#{demo.faq.q1}">Can I change my plan anytime?</h5>
+                        <p th:text="#{demo.faq.a1}">Yes! You can upgrade or downgrade your plan at any time. Changes take effect at the start of your next billing cycle.</p>
+                    </div>
+                    <div class="faq-item">
+                        <h5 th:text="#{demo.faq.q2}">What sensors do I need?</h5>
+                        <p th:text="#{demo.faq.a2}">We accept all major credit cards, PayPal, and bank transfers for Enterprise customers.</p>
+                    </div>
+                    <div class="faq-item">
+                        <h5 th:text="#{demo.faq.q3}">Is installation difficult?</h5>
+                        <p th:text="#{demo.faq.a3}">Yes! Premium and Enterprise plans include a 30-day free trial. No credit card required.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Load navbar JavaScript -->
+<script src="/js/navbar.js"></script>
+
+</body>
+</html>
+

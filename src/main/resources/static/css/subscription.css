@@ -1,0 +1,351 @@
+/* Subscription Management Styles */
+
+.plan-option {
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--card-bg, #ffffff);
+    transition: all 0.2s ease;
+}
+
+.plan-option:hover {
+    background: var(--hover-bg, #f8fafc);
+}
+
+.plan-highlighted {
+    border: 2px solid var(--primary-color, #1a73e8);
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(26, 115, 232, 0.05) 0%, rgba(26, 115, 232, 0.02) 100%);
+}
+
+.plan-standard {
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 12px;
+}
+
+.plan-price {
+    color: var(--primary-color, #1a73e8);
+    font-weight: 700;
+}
+
+.plan-price small {
+    font-size: 0.5em;
+    color: var(--text-muted, #6b7280);
+    font-weight: 400;
+}
+
+.plan-subtitle {
+    font-size: 0.875rem;
+}
+
+.plan-features {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    color: var(--text-primary, #212121);
+}
+
+.plan-features li {
+    padding: 0.25rem 0;
+    font-size: 0.875rem;
+    color: var(--text-primary, #212121);
+}
+
+.plan-features li::before {
+    content: "✓";
+    color: var(--success-color, #10b981);
+    margin-right: 0.5rem;
+    font-weight: 600;
+}
+
+/* Subscription Status Badges */
+.status-active {
+    background-color: #10b981;
+    color: white;
+}
+
+.status-cancelled {
+    background-color: #f59e0b;
+    color: white;
+}
+
+.status-expired {
+    background-color: #ef4444;
+    color: white;
+}
+
+.status-pending {
+    background-color: #6b7280;
+    color: white;
+}
+
+/* Summary rows */
+.summary-card-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+}
+
+.summary-card-label {
+    color: var(--text-muted, #6b7280);
+    font-size: 0.875rem;
+}
+
+.summary-card-value {
+    font-weight: 500;
+    color: var(--text-primary, #1f2937);
+}
+
+/* Modal Styles */
+.modal-content {
+    border-radius: 12px;
+    border: none;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--border-color, #e5e7eb);
+    padding: 1.25rem 1.5rem;
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+.modal-footer {
+    border-top: 1px solid var(--border-color, #e5e7eb);
+    padding: 1rem 1.5rem;
+}
+
+.modal-text-small {
+    font-size: 0.875rem;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .subscription-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .plan-comparison {
+        overflow-x: auto;
+    }
+}
+
+@media (max-width: 768px) {
+    .plan-option {
+        padding: 0.75rem;
+    }
+
+    .plan-price {
+        font-size: 1.25rem;
+    }
+
+    .plan-features li {
+        font-size: 0.8rem;
+    }
+
+    .summary-card-row {
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .summary-card-label,
+    .summary-card-value {
+        font-size: 0.8rem;
+    }
+
+    .modal-body {
+        padding: 1rem;
+    }
+
+    .modal-header,
+    .modal-footer {
+        padding: 1rem;
+    }
+
+    /* Subscription details */
+    .subscription-details {
+        padding: 1rem;
+    }
+
+    .subscription-info-row {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    /* Plan cards in subscription management */
+    .plan-card {
+        padding: 1rem;
+    }
+
+    .plan-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    /* Plan item in list */
+    .plan-item {
+        flex-direction: column !important;
+        text-align: center;
+        gap: 0.75rem;
+    }
+
+    .plan-item .plan-icon {
+        margin-right: 0 !important;
+    }
+
+    .plan-item .flex-grow-1 {
+        width: 100%;
+    }
+
+    .plan-item .d-flex.align-items-center {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .plan-item .btn {
+        width: 100%;
+        margin-top: 0.5rem;
+    }
+
+    /* Alert buttons */
+    .alert form {
+        width: 100%;
+    }
+
+    .alert .btn {
+        width: 100%;
+    }
+
+    /* Actions buttons */
+    .d-flex.gap-2.flex-wrap {
+        flex-direction: column;
+    }
+
+    .d-flex.gap-2.flex-wrap .btn,
+    .d-flex.gap-2.flex-wrap form {
+        width: 100%;
+    }
+
+    .d-flex.gap-2.flex-wrap form .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .plan-option {
+        padding: 0.5rem;
+    }
+
+    .plan-price {
+        font-size: 1.125rem;
+    }
+
+    .plan-subtitle {
+        font-size: 0.75rem;
+    }
+}
+
+/* Dark mode support */
+[data-theme="dark"] .plan-option:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+[data-theme="dark"] .plan-highlighted {
+    background: linear-gradient(135deg, rgba(26, 115, 232, 0.15) 0%, rgba(26, 115, 232, 0.05) 100%);
+}
+
+[data-theme="dark"] .modal-content {
+    background: var(--card-bg, #1f2937);
+    color: var(--text-primary, #f9fafb);
+}
+
+/* Current Plan Card Highlight - Subscription Plans Page */
+.plan-card.current-plan {
+    border: 3px solid #10b981 !important;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+    position: relative;
+}
+
+.plan-card.current-plan::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0.02) 100%);
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.plan-card.current-plan > * {
+    position: relative;
+    z-index: 1;
+}
+
+.plan-status-badge .badge {
+    z-index: 10;
+}
+
+/* Feature Access Grid - Shows which features are included in each plan */
+.feature-access-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+}
+
+.feature-access-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    transition: all 0.2s ease;
+    color: var(--text-primary, #212121);
+}
+
+.feature-access-item.enabled {
+    color: var(--text-primary, #212121);
+}
+
+.feature-access-item.disabled {
+    color: var(--text-secondary, #757575);
+    opacity: 0.6;
+}
+
+.feature-access-item.disabled span {
+    text-decoration: line-through;
+}
+
+.feature-access-item i {
+    font-size: 0.85rem;
+    flex-shrink: 0;
+}
+
+.feature-access-item i.text-success {
+    color: #22c55e !important;
+}
+
+.feature-access-item i.text-muted {
+    color: #64748b !important;
+}
+
+/* Hover effect for feature items */
+.feature-access-item:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+/* Responsive: single column on very small cards */
+@media (max-width: 400px) {
+    .feature-access-grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,147 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/charts.css}">
+</head>
+<body>
+
+<!-- Sidebar Overlay for Mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="dashboard-layout">
+    <!-- Sidebar -->
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <div class="main-content-wrapper">
+        <div th:replace="fragments/header :: header"></div>
+
+        <main class="main-content fade-in">
+            <h2 class="mb-4">Contact Support</h2>
+
+            <div class="row g-4">
+
+                <!-- Support Form -->
+                <div class="col-lg-8 fade-in-delay-1">
+                    <div class="card-custom">
+                        <div class="card-header-custom">
+                            <h5 class="card-title-custom">Submit Support Ticket</h5>
+                        </div>
+                        <div class="card-body-custom">
+
+                            <div th:if="${success}" class="alert alert-success mb-3">
+                                <strong>Ticket Submitted!</strong> Your support request has been received. Ticket #<span th:text="${ticketId}">12345</span>
+                            </div>
+
+                            <form th:action="@{/pages/support/submit}" method="post">
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group-custom">
+                                            <label class="form-label-custom">Full Name</label>
+                                            <input type="text" name="fullName" class="form-control-custom"
+                                                   th:value="${user != null ? user.username : ''}" readonly>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group-custom">
+                                            <label class="form-label-custom">Email Address</label>
+                                            <input type="email" name="email" class="form-control-custom"
+                                                   th:value="${user != null ? user.email : ''}" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group-custom">
+                                    <label class="form-label-custom">Subject</label>
+                                    <input type="text" name="subject" class="form-control-custom" placeholder="Brief description of your issue" required>
+                                </div>
+
+                                <div class="form-group-custom">
+                                    <label class="form-label-custom">Description</label>
+                                    <textarea name="description" class="form-control-custom" rows="6"
+                                              placeholder="Please provide as much detail as possible..." required></textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary-custom">Submit Ticket</button>
+
+                            </form>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ticket History -->
+                <div class="col-lg-4 fade-in-delay-2">
+                    <div class="card-custom">
+                        <div class="card-header-custom">
+                            <h5 class="card-title-custom">Your Recent Tickets</h5>
+                        </div>
+                        <div class="card-body-custom">
+
+                            <!-- Show message if no tickets -->
+                            <div th:if="${recentTickets == null || recentTickets.isEmpty()}" class="alert-card info mb-3">
+                                <div class="alert-card-body" style="font-size: 0.85rem;">
+                                    No support tickets yet. Submit a ticket to get help.
+                                </div>
+                            </div>
+
+                            <!-- Show actual tickets -->
+                            <div th:each="ticket : ${recentTickets}" class="alert-card mb-3"
+                                 th:classappend="${ticket.status.name() == 'OPEN'} ? 'info' : ''">
+                                <div class="alert-card-header">
+                                    <div class="alert-card-title" style="font-size: 0.9rem;">Ticket #<span th:text="${ticket.id}">12345</span></div>
+                                    <span class="status-badge"
+                                          th:classappend="${ticket.status.name() == 'OPEN'} ? 'warning' :
+                                                          (${ticket.status.name() == 'IN_PROGRESS'} ? 'info' : 'success')"
+                                          th:text="${ticket.status}">Open</span>
+                                </div>
+                                <div class="alert-card-body" style="font-size: 0.85rem;" th:text="${ticket.subject}">
+                                    Ticket subject
+                                </div>
+                                <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                                    Submitted <span th:text="${#temporals.format(ticket.createdAt, 'MMM dd, yyyy HH:mm')}">date</span>
+                                </div>
+                            </div>
+
+                            <div class="text-center mt-3">
+                                <a th:href="@{/pages/support/tickets}" class="btn btn-secondary-custom btn-sm">View All Tickets</a>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="card-custom mt-3">
+                        <div class="card-header-custom">
+                            <h5 class="card-title-custom">Other Resources</h5>
+                        </div>
+                        <div class="card-body-custom">
+                            <a href="/faq" class="btn btn-secondary-custom w-100 mb-2" target="_blank">View FAQ</a>
+                            <a href="/contact" class="btn btn-secondary-custom w-100" target="_blank">Contact Us</a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Bootstrap JS -->
+
+<!-- Load sidebar JavaScript -->
+<script src="/js/sidebar.js"></script>
+</body>
+</html>
+

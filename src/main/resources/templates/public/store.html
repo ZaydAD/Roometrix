@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/public.css}">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/store.css}">
+</head>
+<body>
+
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<section class="store-section">
+    <div class="container">
+
+        <div class="text-center mb-5 fade-in">
+            <h1 class="page-title" th:text="#{store.hero.title}">Device Store</h1>
+            <p class="page-subtitle" th:text="#{store.hero.subtitle}">Professional environmental monitoring sensors for every need</p>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Dynamic Products from Database -->
+            <div class="col-md-6 col-lg-4" th:each="product, iterStat : ${products}"
+                 th:classappend="${'fade-in-delay-' + (iterStat.index + 1)}">
+                <div class="device-card">
+                    <div class="device-card-image" th:text="${productService.getProductIcon(product.name)}">??</div>
+                    <div class="device-card-content">
+                        <h5 class="device-card-title" th:text="${product.name}">Product Title</h5>
+                        <p class="device-card-description" th:text="${product.description}">
+                            Product description
+                        </p>
+
+                        <!-- Bullet Points -->
+                        <ul class="product-features" th:if="${!#lists.isEmpty(product.bulletPoints)}">
+                            <li th:each="bullet : ${product.bulletPoints}" th:text="${bullet.text}">Feature</li>
+                        </ul>
+
+                        <div class="device-card-price">
+                            <!-- Show discount badge if discount exists -->
+                            <span th:if="${product.discount != null && product.discount > 0}"
+                                  class="badge bg-danger mb-2"
+                                  th:text="'-' + ${#numbers.formatDecimal(product.discount * 100, 1, 0) + '%'}">-10%</span>
+
+                            <!-- Show original price (strikethrough) if discount exists -->
+                            <div th:if="${product.discount != null && product.discount > 0}">
+                                <span class="text-muted text-decoration-line-through">
+                                    €<span th:text="${#numbers.formatDecimal(product.basePrice, 1, 2)}">0.00</span>
+                                </span>
+                            </div>
+
+                            <!-- Show final price (with or without discount) -->
+                            <div>
+                                €<span th:text="${product.discount != null && product.discount > 0 ?
+                                    #numbers.formatDecimal(product.basePrice * (1 - product.discount), 1, 2) :
+                                    #numbers.formatDecimal(product.basePrice, 1, 2)}">0.00</span>
+                            </div>
+                        </div>
+                        <a th:href="@{/pages/product-details(productId=${product.id})}"
+                           class="btn btn-primary-custom w-100">View Details</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Show message if no products available -->
+            <div class="col-12" th:if="${#lists.isEmpty(products)}">
+                <div class="alert alert-info text-center">
+                    <strong>No products available at the moment.</strong>
+                    <p class="mb-0">Please check back later or contact support.</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- CTA Section -->
+        <div class="text-center mt-5 fade-in-delay-4">
+            <div class="cta-card">
+                <h3>Need a Custom Solution?</h3>
+                <p>Our team can help design a monitoring system tailored to your specific requirements</p>
+                <a href="/contact" class="btn btn-primary-custom btn-lg">Contact Sales</a>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Load navbar JavaScript -->
+<script src="/js/navbar.js"></script>
+
+</body>
+</html>
+

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Device Store - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/utility.css}">
+    <link rel="stylesheet" th:href="@{/css/admin-components.css}">
+    <link rel="stylesheet" th:href="@{/css/store.css}">
+</head>
+<body>
+
+<!-- Sidebar Overlay for Mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="dashboard-layout">
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <div class="main-content-wrapper">
+        <div th:replace="fragments/header :: header"></div>
+
+        <main class="main-content fade-in">
+            <!-- User Preview Banner for Admins -->
+            <div th:replace="fragments/user-preview-banner :: userPreviewBanner"></div>
+
+            <div class="mb-5">
+                <h2 class="mb-3" th:text="#{shop.store.title}">Device Store</h2>
+                <p class="text-secondary" th:text="#{shop.store.subtitle}">Purchase additional sensors and monitoring devices for your Roometrix system</p>
+            </div>
+
+            <!-- Device Cards - Dynamic from Database -->
+            <div class="row g-4 mb-4">
+                <div class="col-12 col-sm-6 col-lg-4" th:each="product, iterStat : ${products}"
+                     th:classappend="${'fade-in-delay-' + (iterStat.index + 1)}">
+                    <div class="device-card">
+                        <div class="device-card-image" th:text="${productService.getProductIcon(product.name)}">
+                            ??
+                        </div>
+                        <div class="device-card-body">
+                            <div class="device-card-title" th:text="${product.name}">Product Title</div>
+                            <div class="device-card-description" th:text="${product.description}">
+                                Product description goes here.
+                            </div>
+
+                            <!-- Bullet Points -->
+                            <ul class="product-features" th:if="${!#lists.isEmpty(product.bulletPoints)}">
+                                <li th:each="bullet : ${product.bulletPoints}" th:text="${bullet.text}">Feature</li>
+                            </ul>
+
+                            <div class="device-card-price">
+                                <!-- Show discount badge if discount exists -->
+                                <span th:if="${product.discount != null && product.discount > 0}"
+                                      class="badge bg-danger mb-2"
+                                      th:text="'-' + ${#numbers.formatDecimal(product.discount * 100, 1, 0) + '%'}">-10%</span>
+
+                                <!-- Show original price (strikethrough) if discount exists -->
+                                <div th:if="${product.discount != null && product.discount > 0}">
+                                    <span class="text-muted text-decoration-line-through">
+                                        €<span th:text="${#numbers.formatDecimal(product.basePrice, 1, 2)}">0.00</span>
+                                    </span>
+                                </div>
+
+                                <!-- Show final price (with or without discount) -->
+                                <div>
+                                    €<span th:text="${product.discount != null && product.discount > 0 ?
+                                        #numbers.formatDecimal(product.basePrice * (1 - product.discount), 1, 2) :
+                                        #numbers.formatDecimal(product.basePrice, 1, 2)}">0.00</span>
+                                </div>
+                            </div>
+                            <div class="device-card-footer">
+                                <button class="btn btn-primary-custom w-100"
+                                        th:onclick="'addToCart(' + ${product.id} + ')'">
+                                    Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Show message if no products available -->
+                <div class="col-12" th:if="${#lists.isEmpty(products)}">
+                    <div class="alert alert-info text-center">
+                        <strong>No products available at the moment.</strong>
+                        <p class="mb-0">Please check back later or contact support.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Info Section -->
+            <div class="row g-4 fade-in-delay-4">
+                <div class="col-12">
+                    <div class="card-custom">
+                        <h5 class="mb-4 text-center">Why Choose Roometrix Devices?</h5>
+                        <div class="row g-4">
+                            <div class="col-6 col-md-3 text-center">
+                                <div class="icon-wrapper mb-3">🔌</div>
+                                <h6>Plug & Play</h6>
+                                <p class="text-secondary" style="font-size: 0.875rem;">
+                                    Auto-discovery and instant setup. No technical expertise required.
+                                </p>
+                            </div>
+                            <div class="col-6 col-md-3 text-center">
+                                <div class="icon-wrapper mb-3">🔋</div>
+                                <h6>Long Battery Life</h6>
+                                <p class="text-secondary" style="font-size: 0.875rem;">
+                                    Up to 2 years on a single battery charge with smart power management.
+                                </p>
+                            </div>
+                            <div class="col-6 col-md-3 text-center">
+                                <div class="icon-wrapper mb-3">📶</div>
+                                <h6>Wireless Connectivity</h6>
+                                <p class="text-secondary" style="font-size: 0.875rem;">
+                                    WiFi, Bluetooth, and Zigbee support for flexible deployment.
+                                </p>
+                            </div>
+                            <div class="col-6 col-md-3 text-center">
+                                <div class="icon-wrapper mb-3">🛡️</div>
+                                <h6>2-Year Warranty</h6>
+                                <p class="text-secondary" style="font-size: 0.875rem;">
+                                    Comprehensive warranty with free replacements and 24/7 support.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Load sidebar JavaScript -->
+<script src="/js/sidebar.js"></script>
+
+<!-- Store Dashboard JavaScript -->
+<script th:src="@{/js/store-dashboard.js}"></script>
+
+<!-- Floating Cart Button -->
+<div th:replace="fragments/cart-button :: cartButton"></div>
+
+</body>
+</html>
+

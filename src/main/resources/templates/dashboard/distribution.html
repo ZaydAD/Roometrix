@@ -1,0 +1,292 @@
+﻿﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distribution Analysis - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+    <link rel="stylesheet" th:href="@{/css/charts.css}">
+    <link rel="stylesheet" th:href="@{/css/room-selector.css}">
+</head>
+<body>
+
+<!-- Sidebar Overlay for Mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="dashboard-layout">
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <div class="main-content-wrapper">
+        <div th:replace="fragments/header :: header"></div>
+
+        <main class="main-content fade-in">
+            <h2 class="mb-4">Distribution Analysis</h2>
+
+            <!-- Room Selector -->
+            <div th:replace="~{fragments/room-selector :: room-selector}"></div>
+
+            <!-- Distribution Histograms -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6 fade-in-delay-1">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div>
+                                <h5 class="chart-title">Temperature Distribution</h5>
+                                <p class="chart-subtitle">Frequency histogram</p>
+                            </div>
+                            <div class="chart-controls">
+                                <button class="chart-control-btn active" data-period="24h">24H</button>
+                                <button class="chart-control-btn" data-period="7d">7D</button>
+                                <button class="chart-control-btn" data-period="31d">31D</button>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <div class="chart-canvas-wrapper">
+                                <canvas id="temperatureDistChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 fade-in-delay-2">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div>
+                                <h5 class="chart-title">Humidity Distribution</h5>
+                                <p class="chart-subtitle">Frequency histogram</p>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <div class="chart-canvas-wrapper">
+                                <canvas id="humidityDistChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6 fade-in-delay-2">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div>
+                                <h5 class="chart-title">CO₂ Distribution</h5>
+                                <p class="chart-subtitle">Frequency histogram</p>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <div class="chart-canvas-wrapper">
+                                <canvas id="co2DistChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 fade-in-delay-3">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div>
+                                <h5 class="chart-title">Noise Level Distribution</h5>
+                                <p class="chart-subtitle">Frequency histogram</p>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <div class="chart-canvas-wrapper">
+                                <canvas id="noiseDistChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Occupancy Distribution -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6 fade-in-delay-3">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div>
+                                <h5 class="chart-title">Occupancy Distribution</h5>
+                                <p class="chart-subtitle">Frequency histogram</p>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <div class="chart-canvas-wrapper">
+                                <canvas id="occupancyDistChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 fade-in-delay-3">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <div>
+                                <h5 class="chart-title">TVOC Distribution</h5>
+                                <p class="chart-subtitle">Frequency histogram</p>
+                            </div>
+                        </div>
+                        <div class="chart-body">
+                            <div class="chart-canvas-wrapper">
+                                <canvas id="tvocDistChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Distribution Insights -->
+            <div class="row g-4 fade-in-delay-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="card-custom">
+                        <h6 class="mb-3">Temperature Insights</h6>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Mean</span>
+                            <span class="summary-card-value" id="temp-avg">--°C</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Median</span>
+                            <span class="summary-card-value" id="temp-median">--°C</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Min / Max</span>
+                            <span class="summary-card-value" id="temp-range">-- / --°C</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Std Dev</span>
+                            <span class="summary-card-value" id="temp-stddev">--°C</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="card-custom">
+                        <h6 class="mb-3">Humidity Insights</h6>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Mean</span>
+                            <span class="summary-card-value" id="hum-avg">--%</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Median</span>
+                            <span class="summary-card-value" id="hum-median">--%</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Min / Max</span>
+                            <span class="summary-card-value" id="hum-range">-- / --%</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Std Dev</span>
+                            <span class="summary-card-value" id="hum-stddev">--%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="card-custom">
+                        <h6 class="mb-3">CO₂ Insights</h6>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Mean</span>
+                            <span class="summary-card-value" id="co2-avg">-- ppm</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Median</span>
+                            <span class="summary-card-value" id="co2-median">-- ppm</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Min / Max</span>
+                            <span class="summary-card-value" id="co2-range">-- / -- ppm</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Std Dev</span>
+                            <span class="summary-card-value" id="co2-stddev">-- ppm</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="card-custom">
+                        <h6 class="mb-3">Noise Insights</h6>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Mean</span>
+                            <span class="summary-card-value" id="noise-avg">-- dB</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Median</span>
+                            <span class="summary-card-value" id="noise-median">-- dB</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Min / Max</span>
+                            <span class="summary-card-value" id="noise-range">-- / -- dB</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Std Dev</span>
+                            <span class="summary-card-value" id="noise-stddev">-- dB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="card-custom">
+                        <h6 class="mb-3">Occupancy Insights</h6>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Mean</span>
+                            <span class="summary-card-value" id="occ-avg">--</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Median</span>
+                            <span class="summary-card-value" id="occ-median">--</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Min / Max</span>
+                            <span class="summary-card-value" id="occ-range">-- / --</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Std Dev</span>
+                            <span class="summary-card-value" id="occ-stddev">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="card-custom">
+                        <h6 class="mb-3">TVOC Insights</h6>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Mean</span>
+                            <span class="summary-card-value" id="tvoc-avg">-- ppb</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Median</span>
+                            <span class="summary-card-value" id="tvoc-median">-- ppb</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Min / Max</span>
+                            <span class="summary-card-value" id="tvoc-range">-- / -- ppb</span>
+                        </div>
+                        <div class="summary-card-row">
+                            <span class="summary-card-label">Std Dev</span>
+                            <span class="summary-card-value" id="tvoc-stddev">-- ppb</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Disable "All Rooms" option for this page -->
+<script>window.hideAllRoomsOption = true;</script>
+
+<script th:src="@{/js/sidebar.js}"></script>
+<script th:src="@{/js/room-selector.js}"></script>
+<th:block th:replace="~{fragments/chart-scripts :: chart-scripts}"></th:block>
+<script th:src="@{/js/distribution.js}"></script>
+
+</body>
+</html>

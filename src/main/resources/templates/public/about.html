@@ -1,0 +1,135 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - Roometrix</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/public.css}">
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/cards.css}">
+    <link rel="stylesheet" th:href="@{/css/animations.css}">
+</head>
+<body>
+
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<section class="about-section">
+    <div class="container">
+
+        <div class="text-center mb-5 fade-in">
+            <h1 class="page-title" th:text="#{about.hero.title}">About Roometrix</h1>
+            <p class="page-subtitle" th:text="#{about.hero.subtitle}">Making spaces smarter, healthier, and more efficient</p>
+        </div>
+
+        <!-- Mission Section -->
+        <div class="row align-items-center mb-5 fade-in-delay-1">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <h2 class="section-title" th:text="#{about.mission.title}">Our Mission</h2>
+                <p class="section-text" th:text="#{about.mission.text}">
+                    At Roometrix, we believe that every space deserves to be monitored and optimized. Our mission is to provide cutting-edge environmental monitoring solutions that detect the invisible threats to comfort, health, and efficiency.
+                </p>
+            </div>
+            <div class="col-lg-6">
+                <div class="image-placeholder">🎯</div>
+            </div>
+        </div>
+
+        <!-- Values Section -->
+        <div class="row mb-5 fade-in-delay-2">
+            <div class="col-12">
+                <h2 class="section-title text-center mb-4" th:text="#{about.values.title}">Our Values</h2>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="value-card">
+                    <div class="value-icon">🔬</div>
+                    <h5 class="value-title" th:text="#{about.values.innovation}">Innovation</h5>
+                    <p class="value-text" th:text="#{about.values.innovation.desc}">Continuously pushing the boundaries of environmental monitoring technology</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="value-card">
+                    <div class="value-icon">🤝</div>
+                    <h5 class="value-title" th:text="#{about.values.reliability}">Reliability</h5>
+                    <p class="value-text" th:text="#{about.values.reliability.desc}">99.9% uptime and 24/7 support you can depend on</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="value-card">
+                    <div class="value-icon">🌍</div>
+                    <h5 class="value-title" th:text="#{about.values.sustainability}">Sustainability</h5>
+                    <p class="value-text" th:text="#{about.values.sustainability.desc}">Helping organizations reduce energy waste and environmental impact</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Section -->
+        <div class="row fade-in-delay-3">
+            <div class="col-12 text-center mb-4">
+                <h2 class="section-title" th:text="#{about.team.title}">Our Team</h2>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="team-card">
+                    <div class="team-avatar">
+                        <img class="team-avatar" th:src="@{/img/team/zayd.jpg}" alt="Zayd">
+                    </div>
+                    <h5 class="team-name">Zayd</h5>
+                    <p class="team-role" th:text="#{about.team.zayd.role}">Software engineer & back-end programmer</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="team-card">
+                    <div class="team-avatar">
+                        <img class="team-avatar" th:src="@{/img/team/mira.jpg}" alt="Mira">
+                    </div>
+                    <h5 class="team-name">Mira</h5>
+                    <p class="team-role" th:text="#{about.team.mira.role}">Data & Machine learning engineer</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="team-card">
+                    <div class="team-avatar">
+                        <img class="team-avatar" th:src="@{/img/team/pawel.jpeg}" alt="Pawel">
+                    </div>
+                    <h5 class="team-name">Pawel</h5>
+                    <p class="team-role" th:text="#{about.team.pawel.role}">Hardware engineer</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="team-card">
+                    <div class="team-avatar">
+                        <img class="team-avatar" th:src="@{/img/team/ronalds.jpg}" alt="Ronalds">
+                    </div>
+                    <h5 class="team-name">Ronalds</h5>
+                    <p class="team-role" th:text="#{about.team.ronalds.role}">DevOps & back-end engineer</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="team-card">
+                    <div class="team-avatar">
+                        <img class="team-avatar" th:src="@{/img/team/youssef.jpg}" alt="Youssef">
+                    </div>
+                    <h5 class="team-name">Youssef</h5>
+                    <p class="team-role" th:text="#{about.team.youssef.role}">Front-end programmer & marketing specialist</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+<!---->
+<div th:replace="fragments/footer :: footer"></div>
+
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Load navbar JavaScript -->
+<script src="/js/navbar.js"></script>
+
+</body>
+</html>
+
